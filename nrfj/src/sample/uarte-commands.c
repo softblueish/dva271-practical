@@ -245,7 +245,7 @@ void uart_bb_tx(unsigned long pin, uint8_t data, unsigned long baudrate)
 	nrfx_systick_delay_us(bit_time_us);
 
 	__enable_irq();
-}*/
+}
 
 void print_string_GPIO(const char *message)
 {

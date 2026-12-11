@@ -57,6 +57,7 @@ LNFLAGS          += -Wl,--gc-sections  --specs=nano.specs
 LNFLAGS2         += -Wl,-Map=$(PROJ)/build/mymap.map -lc -lnosys -lm
 
 VPATH            := $(SRC_DIRS)
+DEP_FILES        := $(OBJ_FILES:.o=.d)
 
 $(BUILD_DIR)/$(TARGET): $(OBJ_FILES)
 	@echo Linking $@
@@ -81,3 +82,5 @@ jflash: $(BUILD_DIR)/$(TARGET)
 clean:
 	@echo cleaning build directory
 	del /S /q ..\..\build\*
+
+-include $(DEP_FILES)
