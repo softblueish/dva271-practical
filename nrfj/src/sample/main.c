@@ -23,6 +23,11 @@
 #define LED3 (30)
 #define LED4 (31)
 
+#define PIN_TXD     20
+#define PIN_RXD     22
+#define PIN_TXD_RPI 36
+#define PIN_RXD_RPI 37
+
 static void byte_to_binary_string(uint8_t value, char out[9])
 {
 	for (uint8_t i = 0; i < 8; i++)
@@ -51,6 +56,8 @@ int main(void)
 	nrf_gpio_cfg_output(PIN_TXD_RPI);
 	nrf_gpio_pin_set(PIN_TXD_RPI);
 	nrfx_systick_delay_ms(10);
+
+	print_string_GPIO("UART bit-banging test program\r\n");
 
 	while (1)
 	{
