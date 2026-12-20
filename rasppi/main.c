@@ -2,21 +2,30 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <pthread.h>
-
-pthread_t thread[10];
 #include <time.h>
+#include <stdatomic.h>
+#include <stdbool.h>    
 
-void *thread_function(void *arg ){
-    int *n = arg;
-    sleep(rand() % 10 + 1);
-    printf("Response from thread %d\n", *n);
-    free(n);
+atomic_bool running = true;
+int data = 0;
+pthread_mutex_t lock;
+
+void *produce_function(void *arg ){
+    while(running){
+        pthread_mutex_lock(&lock);
+        data = rand() % 10 + 1;
+        printf("Producing data: %d\n", data);
+        pthread_mutex_unlock(&lock);
+        sleep(rand() % 10 + 1);
+    }
     return NULL;
 }
 
-void *ping_thread_function(void *arg ){
-    while(1){
-        printf("Ping from ping thread!\n");
+void *consume_function(void *arg ){
+    while(running){
+        pthread_mutex_lock(&lock);
+        printf("Consuming data: %d\n", data);
+        pthread_mutex_unlock(&lock);
         sleep(1);
     }
     return NULL;
@@ -24,21 +33,16 @@ void *ping_thread_function(void *arg ){
 
 int main(){
     srand(time(NULL));
-    for(int i = 0; i < 10; i++){
-        int *n = malloc(sizeof(int));
-        *n = i;
-        pthread_create(&thread[i], NULL, thread_function, n);
-    }
-    pthread_t ping_thread;
-    pthread_create(&ping_thread, NULL, ping_thread_function, NULL);
-    printf("Waiting from main thread!\n");
-    for(int i = 0; i < 10; i++){
-        pthread_join(thread[i], NULL);
-    }
-    printf("All threads have finished.\n");
-    pthread_cancel(ping_thread);
-    printf("Waiting for ping thread to finish...\n");
-    pthread_join(ping_thread, NULL);
-    printf("Ping thread has been cancelled.\n");
+    pthread_mutex_init(&lock, NULL);
+    pthread_t produce_thread;
+    pthread_t consume_thread;
+    pthread_create(&produce_thread, NULL, produce_function, NULL);
+    pthread_create(&consume_thread, NULL, consume_function, NULL);
+    sleep(30);
+    printf("Stopping threads...\n");
+    running = false;
+    pthread_join(produce_thread, NULL);
+    pthread_join(consume_thread, NULL);
+    printf("Threads stopped. Exiting program.\n");
     return 0;
 }
