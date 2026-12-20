@@ -10,6 +10,22 @@ atomic_bool running = true;
 int data = 0;
 pthread_mutex_t lock;
 
+#define NS_PER_S 1000000000L
+
+/* Lägg till ns nanosekunder till t */
+void add_ns(struct timespec *t, long ns) {
+    t->tv_nsec += ns;
+    while (t->tv_nsec >= NS_PER_S) {
+        t->tv_nsec -= NS_PER_S;
+        t->tv_sec++;
+    }
+}
+
+/* Returnerar a - b i nanosekunder */
+long diff_ns(const struct timespec *a, const struct timespec *b) {
+    return (a->tv_sec - b->tv_sec) * NS_PER_S + (a->tv_nsec - b->tv_nsec);
+}
+
 void *produce_function(void *arg ){
     while(running){
         pthread_mutex_lock(&lock);
